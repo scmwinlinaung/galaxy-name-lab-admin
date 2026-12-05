@@ -21,6 +21,9 @@ import {
 import { Order, CreateOrderRequest, UpdateOrderRequest, GetOrdersParams } from '../models/Order';
 import { Submission, UpdateSubmissionRequest } from '../models/Submission';
 
+const GENDER_LABELS: Record<string, string> = { male: 'Male', female: 'Female' };
+const getGenderDisplay = (gender?: string) => (gender && GENDER_LABELS[gender]) || 'Not provided';
+
 const OrdersPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -326,6 +329,7 @@ const OrdersPage: React.FC = () => {
       addSectionHeader('User Information');
       addField('User', getUserDisplay(order.user));
       addField('Full Name', order.businessInfo.fullName);
+      addField('Gender', getGenderDisplay(order.businessInfo.gender));
       addField('Email', order.user.email);
 
       // Package & Order Section
@@ -608,6 +612,7 @@ const OrdersPage: React.FC = () => {
                     <div className="space-y-3">
                       <DetailRow icon={<User className="w-4 h-4 text-blue-600" />} label="User" value={getUserDisplay(selectedOrder.user)} onCopy={copyToClipboard} />
                       <DetailRow icon={<User className="w-4 h-4 text-blue-600" />} label="Full Name" value={selectedOrder.businessInfo.fullName} onCopy={copyToClipboard} />
+                      <DetailRow icon={<User className="w-4 h-4 text-blue-600" />} label="Gender" value={getGenderDisplay(selectedOrder.businessInfo.gender)} onCopy={copyToClipboard} />
                       <DetailRow icon={<Mail className="w-4 h-4 text-blue-600" />} label="Email" value={selectedOrder.user.email} onCopy={copyToClipboard} />
                     </div>
                   </div>

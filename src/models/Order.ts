@@ -1,7 +1,10 @@
 
 
+export type Gender = 'male' | 'female';
+
 export interface BusinessInfo {
   fullName: string;
+  gender?: Gender; // missing on orders placed before gender was collected
   dob: string;
   birthTime: string;
   birthPlace: string;
