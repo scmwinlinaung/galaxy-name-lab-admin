@@ -24,19 +24,25 @@ import { Submission, UpdateSubmissionRequest } from '../models/Submission';
 const GENDER_LABELS: Record<string, string> = { male: 'Male', female: 'Female' };
 const getGenderDisplay = (gender?: string) => (gender && GENDER_LABELS[gender]) || 'Not provided';
 
-// Site language the customer ordered in (codes come from the website). Hong Kong
-// visitors use the Taiwan text, so both are saved as zh-TW.
 // English names only: the PDF font can't draw Thai, Chinese, etc.
 const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',
   th: 'Thai',
   'zh-CN': 'Chinese (Simplified)',
-  'zh-TW': 'Chinese (Traditional) - Taiwan / Hong Kong',
+  'zh-TW': 'Chinese (Traditional) - Taiwan',
+  'zh-HK': 'Chinese (Traditional) - Hong Kong',
   vi: 'Vietnamese',
   ko: 'Korean',
   ja: 'Japanese',
 };
-const getLanguageDisplay = (language?: string) => (language ? LANGUAGE_LABELS[language] || language : 'Not recorded');
+// The customer's own answer when there is one. Older orders only have the site
+// language, where Hong Kong visitors were saved as zh-TW too.
+const getLanguageDisplay = ({ replyLanguage, language }: Pick<Order, 'replyLanguage' | 'language'>) => {
+  if (replyLanguage) return LANGUAGE_LABELS[replyLanguage] || replyLanguage;
+  if (!language) return 'Not recorded';
+  const label = language === 'zh-TW' ? 'Chinese (Traditional) - Taiwan / Hong Kong' : LANGUAGE_LABELS[language] || language;
+  return `${label} (site language)`;
+};
 
 const OrdersPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -345,7 +351,7 @@ const OrdersPage: React.FC = () => {
       addField('Full Name', order.businessInfo.fullName);
       addField('Gender', getGenderDisplay(order.businessInfo.gender));
       addField('Email', order.user.email);
-      addField('Language', getLanguageDisplay(order.language));
+      addField('Language', getLanguageDisplay(order));
 
       // Package & Order Section
       addSectionHeader('Package & Order');
@@ -438,7 +444,7 @@ const OrdersPage: React.FC = () => {
       key: 'language' as keyof Order,
       label: 'Language',
       render: (_: any, order: Order) => (
-        <span className={order.language ? 'font-medium' : 'text-gray-400'}>{getLanguageDisplay(order.language)}</span>
+        <span className={order.replyLanguage || order.language ? 'font-medium' : 'text-gray-400'}>{getLanguageDisplay(order)}</span>
       ),
     },
     {
@@ -636,7 +642,7 @@ const OrdersPage: React.FC = () => {
                       <DetailRow icon={<User className="w-4 h-4 text-blue-600" />} label="Full Name" value={selectedOrder.businessInfo.fullName} onCopy={copyToClipboard} />
                       <DetailRow icon={<User className="w-4 h-4 text-blue-600" />} label="Gender" value={getGenderDisplay(selectedOrder.businessInfo.gender)} onCopy={copyToClipboard} />
                       <DetailRow icon={<Mail className="w-4 h-4 text-blue-600" />} label="Email" value={selectedOrder.user.email} onCopy={copyToClipboard} />
-                      <DetailRow icon={<MessageSquare className="w-4 h-4 text-blue-600" />} label="Language" value={getLanguageDisplay(selectedOrder.language)} onCopy={copyToClipboard} />
+                      <DetailRow icon={<MessageSquare className="w-4 h-4 text-blue-600" />} label="Language" value={getLanguageDisplay(selectedOrder)} onCopy={copyToClipboard} />
                     </div>
                   </div>
 
