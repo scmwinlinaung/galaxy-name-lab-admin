@@ -46,6 +46,7 @@ export interface Order {
   user: OrderUser;
   package: OrderPackageReference;
   businessInfo: BusinessInfo;
+  language?: string; // site language at checkout; missing on older orders
   status: OrderStatus;
   payment: PaymentInfo;
   price?: PriceInfo;
