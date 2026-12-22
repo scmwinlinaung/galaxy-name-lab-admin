@@ -26,7 +26,8 @@ const initialFormData = {
   },
   price: {
     amount: 0,
-    currency: 'USD'
+    currency: 'USD',
+    discountPercentage: 0
   },
   deliverables: {
     generatedNames: 0
@@ -70,7 +71,9 @@ export function PackageForm({ package: packageItem, onClose, onSave }: PackageFo
         },
         price: {
           amount: packageItem.price?.amount || 0,
-          currency: packageItem.price?.currency || 'USD'
+          currency: packageItem.price?.currency || 'USD',
+          // Must be sent back on save: the API replaces the whole price object
+          discountPercentage: Number(packageItem.price?.discountPercentage) || 0
         },
         deliverables: {
           generatedNames: packageItem.deliverables?.generatedNames || 0
@@ -318,6 +321,24 @@ export function PackageForm({ package: packageItem, onClose, onSave }: PackageFo
                     onChange={(e) => handleNestedChange('price', 'amount', parseFloat(e.target.value) || 0)}
                     placeholder="299.99"
                   />
+                </FormField>
+
+                <FormField label="Discount %">
+                  <Input
+                    type="number"
+                    id="price-discount"
+                    min="0"
+                    max="99"
+                    step="1"
+                    value={formData.price.discountPercentage}
+                    onChange={(e) => handleNestedChange('price', 'discountPercentage', Math.min(99, Math.max(0, parseFloat(e.target.value) || 0)))}
+                    placeholder="0"
+                  />
+                  <p className="mt-1 text-sm text-gray-500">
+                    {formData.price.discountPercentage > 0
+                      ? `Site shows: ${formData.price.currency} ${formData.price.amount} (was ${formData.price.currency} ${Math.round((formData.price.amount / (1 - formData.price.discountPercentage / 100)) * 100) / 100}, ${formData.price.discountPercentage}% off)`
+                      : 'No discount: the site shows only the amount.'}
+                  </p>
                 </FormField>
 
                 <FormField label="Currency" required>

@@ -13,8 +13,10 @@ export interface Plan {
 }
 
 export interface Price {
-  amount: number;
+  amount: number; // the price the customer pays (after discount)
   currency: string;
+  discountPercentage?: number; // the site shows the "was" price: amount / (1 - discount/100)
+  originalAmount?: number; // computed by the API; never sent back
 }
 
 export interface Deliverables {
